@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameO — Play your way</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./config.js"></script>
+<script defer src="./market.js"></script>
+<script defer src="./prism.js"></script>
+<script defer src="./chess-vendor.js"></script>
+<script defer src="./classics.js"></script>
+<script defer src="./puzzles.js"></script>
+<script defer src="./quick-matches.js"></script>
+<script defer src="./card-switch.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button type="button" class="secondary" id="open-menu" aria-controls="sidebar" aria-expanded="false"><span class="menu-icon" aria-hidden="true"></span> Menu</button>
+  <a class="brand top-brand" href="#home"><span class="brand-mark" aria-hidden="true">✦</span> GameO</a>
+  <a class="button secondary" id="game-back" href="#home" hidden>Back</a>
+</header>
+<dialog class="sidebar" id="sidebar" aria-label="GameO navigation">
+  <div class="drawer-heading">
+  <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">✦</span> GameO</a>
+  <button type="button" class="secondary" id="close-menu" aria-label="Close menu">×</button>
+  </div>
+  <nav aria-label="Main navigation">
+    <a href="#home"><span aria-hidden="true">⌂</span> Home</a>
+    <a href="#online"><span aria-hidden="true">◎</span> Online Games</a>
+    <a href="#solo"><span aria-hidden="true">◈</span> Solo Games</a>
+    <a href="#board"><span aria-hidden="true">▦</span> Board Games</a>
+    <a href="#settings"><span aria-hidden="true">⚙</span> Account Settings</a>
+  </nav>
+  <div class="account"><span class="avatar" aria-hidden="true">G</span><div><strong id="identity">Guest player</strong><small id="account-status">Playing locally</small></div></div>
+</dialog>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status"></div>
+<noscript>Enable JavaScript to play GameO.</noscript>
+</body>
+</html>
