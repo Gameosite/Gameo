@@ -332,3 +332,8 @@ input:focus { background: #22221d; border-color: var(--accent); }
 .switch-hand button { padding: 0; background: transparent; border-radius: 10px; }
 .switch-hand button:disabled { opacity: .55; }
 .switch-hand button:not(:disabled):hover { translate: 0 -4px; }
+.puzzle-board > button[data-tone="void"] { visibility: hidden; }
+[data-tone="pattern-0"] { background: #f0c16f; color: #271b11; }
+[data-tone="pattern-1"] { background: #a9d8ff; color: #152d49; }
+[data-tone="pattern-2"] { background: #b4e9a1; color: #183421; }
+[data-tone="pattern-3"] { background: #f2a7d4; color: #402039; }

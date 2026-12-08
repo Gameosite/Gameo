@@ -9,6 +9,8 @@ GameO is a static website for GitHub Pages. Its sidebar has Online Games, Solo G
 - **Lights Out**, **Sliding Tiles**, **Codebreaker**, **Minefield**, and **Mini Sudoku** are available in Solo Games.
 - **Nim**, **Dice Sprint**, **Dots and Boxes**, and **Five in a Row** are available in both Board Games and Online Games.
 - **Card Switch** is a colour-matching card game for two to four players sharing one device. Choose the seat count and names before dealing. Players reveal their own hand after each pass.
+- **Knight’s Tour**, **Peg Solitaire**, **Word Scramble**, **Higher or Lower**, **Pattern Recall**, and **Maze Runner** are solo games.
+- **Three Stones** and **Breakthrough** are same-device games. **Isolation** and **Last Stone Loses** also support online rooms.
 - **Market Mile** and **Prism Relay** are available in both Online Games and Board Games. Market Mile is a two-player property and dice game. In new Prism Relay matches, players reveal mystery tiles, collect four sigils, and play a tactic card against the Sentinel at the central beacon.
 
 Guest progress stays in the browser. Signed-in progress is stored separately and syncs with Supabase. Online games save each move to the room.
@@ -30,12 +32,12 @@ Guest progress stays in the browser. Signed-in progress is stored separately and
 
 ## Publish on GitHub Pages
 
-1. Put the contents of this folder at the root of a GitHub repository. Include `.nojekyll`.
-2. In the repository's **Settings → Pages**, select **Deploy from a branch**, then choose your branch (usually `main`) and **/(root)**. [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-3. Use the published site URL to test Google sign-in, email sign-in, progress across devices and an online match with two accounts in separate browser profiles.
+1. Put the GameO project at the root of your GitHub repository, including the hidden `.github` folder. Add your public Supabase settings to `config.js` if you want sign-in or online play.
+2. In **Settings → Pages → Source**, choose **GitHub Actions**. The included workflow runs Playwright and publishes the tested files on pushes to the default branch. To publish the current default branch, select **Actions → Test and deploy GameO → Run workflow**. [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+3. Get the published URL from the workflow’s deploy job. Use this URL in Supabase and test sign-in, cross-device saves and online matches with two separate accounts.
 
-For local guest play, open `index.html` in a browser. There is no build step. For a local HTTP preview, if Python is installed, run `python -m http.server 8000` from this folder and open `http://localhost:8000/`.
+For local guest play, open `index.html` in a browser. Run `npm run build` to package the static site into `dist/`. The publisher only includes the browser assets and the chess engine license.
 
 ## Browser tests
 
-Run `npm ci`, `npx playwright install chromium`, then `npm test` from the GameO folder. The suite starts a local server and covers both library routes, same-device saves, the beacon showdown, and the online room flow with a mocked Supabase client. It does not use your Supabase credentials.
+Run `npm ci`, `npx playwright install chromium`, then `npm test` from the GameO folder. The suite serves the same static package GitHub Pages receives. Sign-in, cloud-save and online-room browser tests use a mocked Supabase client and require no credentials.

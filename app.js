@@ -55,6 +55,26 @@
       soloOnly: puzzle, localOnly: puzzle, puzzle,
     };
   }
+  const arcadeGames = [
+    ["knightwalk", "knights-tour", "Knight’s Tour", "♞", "Visit every square once using chess knight jumps."],
+    ["pegjump", "peg-solitaire", "Peg Solitaire", "●", "Jump over pegs horizontally or vertically to remove them. Leave exactly one peg."],
+    ["wordmix", "word-scramble", "Word Scramble", "Aa", "Unscramble five words using their clues. You get three tries per word."],
+    ["higher", "higher-or-lower", "Higher or Lower", "±", "Predict whether the next number is higher, lower, or the same. Aim for ten correct guesses in a row."],
+    ["pattern", "pattern-recall", "Pattern Recall", "◈", "Study the colour sequence, hide it, then repeat it. Finish a ten-colour pattern to win."],
+    ["maze", "maze-runner", "Maze Runner", "⚑", "Follow open paths to the flag in a randomly generated maze."],
+    ["isolation", "isolation", "Isolation", "▪", "Move one square in any direction. The square you leave becomes blocked. Trap the other player to win."],
+    ["stones", "three-stones", "Three Stones", "●", "Place three stones each, then slide them one step along a row, column, or a diagonal through the centre. Make a line of three to win."],
+    ["laststone", "last-stone", "Last Stone Loses", "◉", "Take one to three stones each turn. Whoever takes the final stone loses."],
+    ["breakthrough", "breakthrough", "Breakthrough", "♟", "Move pawns one step forward or diagonally forward. Capture only on diagonals. Reach the opposite edge to win."],
+  ];
+  for (const [key, id, title, symbol, rules] of arcadeGames) {
+    const solo = window.GameOArcadeExtra.solo[key];
+    tabletop[key] = {
+      id, title, rules, summary: rules.split(". ")[0].replace(/\.$/, "") + ".", artwork: "<i>" + symbol + "</i>",
+      engine: solo || window.GameOArcadeExtra.board[key],
+      soloOnly: Boolean(solo), localOnly: key !== "isolation" && key !== "laststone", puzzle: Boolean(solo),
+    };
+  }
   function availableIn(game, category) {
     if (category === "solo") return Boolean(game.soloOnly);
     if (category === "board") return !game.soloOnly;
@@ -563,7 +583,7 @@
       if (busy) return;
       busy = true;
       const code = match.code;
-      call(db.rpc("gameo_tabletop_move", { room_code: code, action, expected_version: match.version }))
+      call(db.rpc("gameo_tabletop_move", { room_code: code, action: String(action), expected_version: match.version }))
         .then(result => {
           if (tabletopRooms[key]?.code !== code) return;
           tabletopRooms[key] = result;

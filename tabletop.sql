@@ -4,7 +4,8 @@ begin;
 alter table public.gameo_progress drop constraint if exists gameo_progress_game_check;
 alter table public.gameo_progress add constraint gameo_progress_game_check
   check (game in ('solo', 'board', 'market', 'prism', 'chess', 'reversi', 'draughts',
-    'lights', 'sliding', 'code', 'minefield', 'sudoku', 'nim', 'dice', 'dots', 'five', 'switch'));
+    'lights', 'sliding', 'code', 'minefield', 'sudoku', 'nim', 'dice', 'dots', 'five', 'switch',
+    'knightwalk', 'pegjump', 'wordmix', 'higher', 'pattern', 'maze', 'isolation', 'stones', 'laststone', 'breakthrough'));
 
 create table if not exists public.gameo_tabletop_rooms (
   code text primary key default substring(replace(gen_random_uuid()::text, '-', ''), 1, 12),
@@ -20,7 +21,7 @@ create table if not exists public.gameo_tabletop_rooms (
 );
 alter table public.gameo_tabletop_rooms drop constraint if exists gameo_tabletop_rooms_kind_check;
 alter table public.gameo_tabletop_rooms add constraint gameo_tabletop_rooms_kind_check
-  check (kind in ('market', 'prism', 'nim', 'dice', 'dots', 'five'));
+  check (kind in ('market', 'prism', 'nim', 'dice', 'dots', 'five', 'isolation', 'laststone'));
 alter table public.gameo_tabletop_rooms enable row level security;
 revoke all on public.gameo_tabletop_rooms from anon, authenticated;
 grant select on public.gameo_tabletop_rooms to authenticated;
@@ -40,12 +41,14 @@ begin
     insert into public.gameo_tabletop_rooms (host, kind, state)
     values (auth.uid(), game_kind, '{"positions":[0,24],"scores":[0,0],"sigils":[[],[]],"hands":[[3,5],[3,5]],"charge":[0,0],"supply":[5,3,4],"turn":0,"phase":"move","remaining":48,"rules":"expedition"}')
     returning * into room;
-  elsif game_kind in ('nim', 'dice', 'dots', 'five') then
+  elsif game_kind in ('nim', 'dice', 'dots', 'five', 'isolation', 'laststone') then
     insert into public.gameo_tabletop_rooms (host, kind, state)
     values (auth.uid(), game_kind, '{"turn":0,"winner":null}'::jsonb ||
       case game_kind
         when 'nim' then '{"piles":[3,5,7]}'::jsonb
         when 'dice' then '{"scores":[0,0],"pot":0,"die":0}'::jsonb
+        when 'isolation' then '{"positions":[0,24],"blocked":[]}'::jsonb
+        when 'laststone' then '{"left":21}'::jsonb
         when 'dots' then jsonb_build_object('edges', array_fill(-1, array[12]), 'boxes', array_fill(-1, array[4]))
         else jsonb_build_object('cells', array_fill(-1, array[81]))
       end)
@@ -254,9 +257,34 @@ declare
   y integer;
   x integer;
   line_size integer;
+  blocked jsonb;
+  origin integer;
+  rival integer;
 begin
   if action is null or board_state->>'winner' is not null then raise exception 'This move is unavailable.'; end if;
-  if game_kind = 'nim' then
+  if game_kind = 'laststone' then
+    if action !~ '^[1-3]$' then raise exception 'Choose one to three stones.'; end if;
+    amount := (board_state->>'left')::integer - action::integer;
+    if amount < 0 then raise exception 'Too few stones remain.'; end if;
+    if amount = 0 then winner := next_seat; end if;
+    board_state := board_state || jsonb_build_object('left', amount);
+  elsif game_kind = 'isolation' then
+    if action !~ '^(0|[1-9][0-9]?)$' then raise exception 'Choose an available square.'; end if;
+    item := action::integer;
+    tiles := board_state->'positions';
+    blocked := board_state->'blocked';
+    origin := (tiles->>seat)::integer;
+    rival := (tiles->>next_seat)::integer;
+    if item > 24 or item in (origin, rival) or blocked @> jsonb_build_array(item) or
+       greatest(abs(item / 5 - origin / 5), abs(item % 5 - origin % 5)) <> 1 then
+      raise exception 'Choose an available square.';
+    end if;
+    blocked := blocked || jsonb_build_array(origin);
+    if not exists (select 1 from generate_series(0,24) as squares(candidate)
+      where candidate not in (rival,item) and not blocked @> jsonb_build_array(candidate) and
+        greatest(abs(candidate / 5 - rival / 5), abs(candidate % 5 - rival % 5)) = 1) then winner := seat; end if;
+    board_state := board_state || jsonb_build_object('positions',jsonb_set(tiles,array[seat::text],to_jsonb(item)), 'blocked',blocked);
+  elsif game_kind = 'nim' then
     if action !~ '^[0-2]-[1-7]$' then raise exception 'Choose a legal take.'; end if;
     item := left(action, 1)::integer;
     amount := right(action, 1)::integer;
@@ -369,7 +397,7 @@ begin
       where code = room_code returning * into room;
     return room;
   end if;
-  if room.kind in ('nim', 'dice', 'dots', 'five') then
+  if room.kind in ('nim', 'dice', 'dots', 'five', 'isolation', 'laststone') then
     board_state := public.gameo_quick_step(room.kind, board_state, action);
     update public.gameo_tabletop_rooms set state = board_state, version = version + 1
       where code = room_code returning * into room;
